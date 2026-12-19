@@ -55,7 +55,7 @@ if (existsSync(seedPath)) {
   for (const ok of [
     'Christmas week', 'America/New_York', 'Breakfast', 'Delivery', 'Walk-in', 'Pickup',
     // data vocabulary (field values), not household content
-    'breakfast', 'dinner', 'flight', 'other', 'event', 'decision', 'grocery',
+    'breakfast', 'dinner', 'flight', 'other', 'event', 'decision', 'grocery', 'evening',
   ]) strings.delete(ok)
   for (const [f, t] of text) {
     for (const s of strings) if (t.includes(s)) problems.push(`${f.replace(root + '/', '')}: seed text "${s.slice(0, 24)}…"`)

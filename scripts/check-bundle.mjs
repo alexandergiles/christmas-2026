@@ -33,7 +33,9 @@ const generic = [
 ]
 // Placeholder Firebase config is allowed (the site shows "setup isn't
 // finished" instead of a sign-in button), but say so loudly in the log.
-const placeholder = text.some(([, t]) => t.includes('REPLACE_ME'))
+// Match the config value itself; the app's own "is it configured?" test also
+// contains the word, so a bare search would always fire.
+const placeholder = text.some(([, t]) => /apiKey:\s*["'`]REPLACE_ME/.test(t))
 for (const [f, t] of text) {
   for (const [re, what] of generic) if (re.test(t)) problems.push(`${f.replace(root + '/', '')}: ${what}`)
 }

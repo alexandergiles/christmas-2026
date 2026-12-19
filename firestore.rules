@@ -1,0 +1,64 @@
+rules_version = '2';
+
+// Access is limited to the Google accounts listed in the /allow collection.
+// That collection is written only by the admin seed script (scripts/seed.mjs),
+// so no email addresses live in this public repo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function allowed() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/allow/$(request.auth.token.email.lower()));
+    }
+
+    function shortText(field, max) {
+      return !(field in request.resource.data)
+        || request.resource.data[field] == null
+        || (request.resource.data[field] is string && request.resource.data[field].size() <= max);
+    }
+
+    // A signed-in person may read only their own allowlist entry (to learn their display name).
+    match /allow/{email} {
+      allow get: if signedIn() && request.auth.token.email.lower() == email;
+      allow list, write: if false;
+    }
+
+    match /items/{id} {
+      allow read: if allowed();
+      allow write: if allowed()
+        && (request.method == 'delete'
+            || (shortText('title', 500) && shortText('detail', 2000)
+                && shortText('recommendation', 2000) && shortText('resolution', 2000)));
+
+      match /notes/{noteId} {
+        allow read: if allowed();
+        allow create, update: if allowed() && shortText('text', 4000);
+        allow delete: if allowed();
+      }
+    }
+
+    match /orders/{id} {
+      allow read, write: if allowed();
+    }
+
+    match /activity/{id} {
+      allow read: if allowed();
+      allow create: if allowed() && shortText('title', 500);
+      allow update, delete: if false;
+    }
+
+    match /pad/{id} {
+      allow read: if allowed();
+      allow write: if allowed() && shortText('text', 100000);
+    }
+
+    match /meta/{id} {
+      allow read: if allowed();
+      allow write: if false;
+    }
+  }
+}

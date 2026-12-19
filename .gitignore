@@ -1,0 +1,30 @@
+# deps / build
+node_modules
+dist
+dist-ssr
+*.local
+*.log
+
+# household data — never commit
+seed/
+*.seed.json
+
+# credentials — never commit
+*-admin.json
+service-account*.json
+*.key
+*.pem
+.env
+.env.*
+
+# Design-tool files stay local: PRODUCT.md, briefs, mocks and screenshots
+# describe or show the household, and this repo is public.
+PRODUCT.md
+.impeccable/
+.claude/
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store

@@ -1,8 +1,9 @@
 // Expands the authoring format in seed/seed.json into Firestore documents.
 // Shared by scripts/seed.mjs and the dev-only demo mode (never bundled in production).
 
-const PART_TIME = { am: '09:00', pm: '15:00' }
-const PART_LABEL = { am: 'a.m.', pm: 'p.m.' }
+// `part` is a rough time of day for anything without a clock time.
+const PART_TIME = { am: '09:00', pm: '15:00', evening: '19:00' }
+const PART_LABEL = { am: 'a.m.', pm: 'p.m.', evening: 'evening' }
 const SLOT_TIME = { breakfast: '08:30', lunch: '12:30', dinner: '18:30' }
 
 const slug = (s) =>
@@ -27,7 +28,8 @@ export function buildDocs(seed) {
   for (const e of seed.events ?? []) {
     items.push(base({
       id: `${e.kind ?? 'event'}-${e.day}-${slug(e.title)}`, kind: e.kind ?? 'event', title: e.title,
-      detail: e.detail ?? null, day: e.day, slot: 'other', time: e.time ?? null, sortTime: e.time ?? null,
+      detail: e.detail ?? null, day: e.day, slot: 'other', time: e.time ?? null,
+      timeLabel: e.part ? PART_LABEL[e.part] : null, sortTime: e.time ?? (e.part ? PART_TIME[e.part] : null),
     }))
   }
   for (const t of seed.tasks ?? []) {

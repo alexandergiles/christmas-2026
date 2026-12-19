@@ -96,12 +96,9 @@ async function main() {
     const n2 = await deleteCollection(db, 'orders')
     const n3 = await deleteCollection(db, 'activity')
     console.log(`reset: removed ${n1} items, ${n2} orders, ${n3} activity entries`)
-  } else {
-    // Purge items soft-deleted in the app (undo window long passed).
-    const gone = await db.collection('items').where('deletedAt', '!=', null).get()
-    for (const d of gone.docs) await d.ref.delete()
-    if (gone.size) console.log(`purged ${gone.size} deleted item(s)`)
   }
+  // Items deleted on the site stay as tombstones (deletedAt set). Purging
+  // them here would make them "missing" and bring them back below.
 
   const now = FieldValue.serverTimestamp()
   let added = 0

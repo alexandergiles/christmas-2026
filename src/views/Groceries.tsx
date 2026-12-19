@@ -31,7 +31,7 @@ export function Groceries() {
             return (
               <a key={o.id} class="chip" href={`#o-${o.id}`} onClick={(e) => (e.preventDefault(), document.getElementById(`o-${o.id}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }))}>
                 {o.name}
-                <span class="chip-count">{left === 0 && ls.length ? 'done' : left}</span>
+                {ls.length > 0 && <span class="chip-count">{left === 0 ? 'done' : left}</span>}
               </a>
             )
           })}
@@ -92,7 +92,9 @@ function OrderBlock({ order, lines, primary }: { order: Order; lines: Item[]; pr
         </dl>
         <div class="order-foot">
           <p class="order-count">
-            {complete ? (
+            {lines.length === 0 ? (
+              'Nothing on it yet'
+            ) : complete ? (
               'All done'
             ) : (
               <>

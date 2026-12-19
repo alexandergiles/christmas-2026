@@ -18,7 +18,11 @@ export function SignIn() {
       else if (code === 'auth/popup-blocked') setError('The sign-in window was blocked. Allow pop-ups for this site and try again.')
       else if (code === 'auth/network-request-failed') setError('No connection. Try again when you have signal.')
       else if (code === 'auth/unauthorized-domain') setError('This web address isn’t on the Firebase authorized domains list yet.')
-      else setError('Sign-in didn’t work. Try again.')
+      else if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found')
+        setError('Google sign-in isn’t turned on for this project yet (Firebase → Authentication → Sign-in method).')
+      else if (code === 'auth/too-many-requests') setError('Too many tries. Wait a minute, then try again.')
+      // Unknown: keep the code visible so it can be looked up.
+      else setError(`Sign-in didn’t work. Try again.${code ? ` (${code.replace('auth/', '')})` : ''}`)
     } finally {
       setBusy(false)
     }
